@@ -1,0 +1,31 @@
+services:
+  mysql_db:
+    image: mysql:8.0
+
+    container_name: titanic_mysql_server
+
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: passengers_db
+      MYSQL_USER: student
+      MYSQL_PASSWORD: student123
+
+    ports:
+      - "3306:3306"
+
+    command:
+      [
+        "--secure-file-priv=/data-import"
+      ]
+
+    volumes:
+      - ./database_init.sql:/docker-entrypoint-initdb.d/database_init.sql
+      - ./titanic.csv:/data-import/titanic.csv
+
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -proot123"]
+      interval: 8s
+      timeout: 4s
+      retries: 8
